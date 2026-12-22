@@ -189,6 +189,7 @@ label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 6px}
     <div id="noScr" class="hide"><div><div id="noScrT">Экран көрсетілмей тұр</div><button class="btn hide" id="reshare2">Экранды таңдау</button></div></div>
     <div id="bubbles"></div>
     <div id="tap" class="hide"><button class="btn">Дыбысты қосу үшін басыңыз</button></div>
+    <div id="micAsk" class="hide" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:7;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;display:grid;gap:12px;width:min(360px,92%);text-align:center;box-shadow:0 12px 40px #000a"><b>Жүргізуші сізге сөйлеуге рұқсат берді</b><div class="row"><button class="btn" id="micYes">Микрофонды қосу</button><button class="btn sec" id="micNo">Кейін</button></div></div>
   </div>
   <div class="tb">
     <div class="info"><span class="live">ЭФИР</span><span id="clock">00:00</span><span id="cnt"></span></div>
@@ -435,11 +436,15 @@ function hostRender() {
   // қатысушылар тізімі
   const rows = [];
   rows.push(`<div class="pp"><div class="n">${esc(H.name)} (мен)<small>${camR ? 'Телефон-камера қосылған' : 'Телефон әлі қосылмаған'}</small></div><span class="st">${camR ? (camR.audio === false ? IC.micOff.replace('<svg', '<svg class="x"') : IC.mic) : IC.phone}</span><button data-h="host" aria-label="Жасыру">${H.hostHidden ? IC.eye : IC.eyeOff}</button></div>`);
-  for (const [id, r] of guests()) rows.push(`<div class="pp"><div class="n">${esc(r.name)}<small>${r.hidden ? 'Жасырылған' : 'Экранда'}</small></div><span class="st">${r.audio === false ? IC.micOff.replace('<svg', '<svg class="x"') : IC.mic}${r.video === false ? IC.camOff.replace('<svg', '<svg class="x"') : IC.cam}</span><button data-h="${esc(id)}" aria-label="Жасыру">${r.hidden ? IC.eye : IC.eyeOff}</button><button data-k="${esc(id)}" aria-label="Шығару" title="Шығару">${IC.kick}</button></div>`);
+  for (const [id, r] of guests()) rows.push(`<div class="pp"><div class="n">${esc(r.name)}<small>${r.hidden ? 'Жасырылған' : 'Экранда'}</small></div><span class="st">${r.video === false ? IC.camOff.replace('<svg', '<svg class="x"') : IC.cam}</span><button data-m="${esc(id)}" aria-label="Микрофон" title="${r.audio === false ? 'Микрофонға рұқсат беру' : 'Микрофонын өшіру'}" style="${r.audio === false ? 'color:#fca5a5' : 'color:var(--green)'}">${r.audio === false ? IC.micOff : IC.mic}</button><button data-h="${esc(id)}" aria-label="Жасыру">${r.hidden ? IC.eye : IC.eyeOff}</button><button data-k="${esc(id)}" aria-label="Шығару" title="Шығару">${IC.kick}</button></div>`);
   if (!n) rows.push('<div class="note" style="padding:12px 0">Әзірге қонақ жоқ. Сілтемені жіберіңіз.</div>');
+  else rows.unshift('<div class="row" style="margin-bottom:6px"><button class="btn sec" id="allOn" style="min-height:40px;font-size:13px;padding:0 10px">Барлығына микрофон рұқсаты</button><button class="btn sec" id="allOff" style="min-height:40px;font-size:13px;padding:0 10px">Барлығын өшіру</button></div>');
   $('plist').innerHTML = rows.join('');
   for (const b of $('plist').querySelectorAll('[data-h]')) b.onclick = () => hostHide(b.dataset.h);
   for (const b of $('plist').querySelectorAll('[data-k]')) b.onclick = () => hostKick(b.dataset.k);
+  for (const b of $('plist').querySelectorAll('[data-m]')) b.onclick = () => hostMic(b.dataset.m);
+  if ($('allOn')) $('allOn').onclick = () => { for (const [id, r] of guests()) if (r.audio === false) hostMic(id, true); toast('Барлық қонаққа микрофон рұқсаты жіберілді'); };
+  if ($('allOff')) $('allOff').onclick = () => { for (const [id, r] of guests()) if (r.audio !== false) hostMic(id, false); toast('Барлық қонақтың микрофоны өшірілді'); };
 }
 
 function broadcast() { const list = hostState(); for (const [, r] of guests()) if (r.conn.open) r.conn.send({ t: 'state', list }); hostRender(); }
@@ -449,6 +454,12 @@ function hostHide(id) {
   broadcast();
 }
 
+function hostMic(id, on) {
+  const r = H.P.get(id); if (!r || !r.conn.open) return;
+  if (on === undefined) on = r.audio === false;
+  r.conn.send({ t: on ? 'micAllow' : 'micOff' });
+  if (on) toast(r.name + ' қонағына микрофон рұқсаты жіберілді');
+}
 function hostKick(id) { const r = H.P.get(id); if (!r) return; try { r.conn.send({ t: 'kick' }); } catch (e) {} setTimeout(() => hostDrop(id), 300); }
 
 function hostConn(conn) {
@@ -664,16 +675,29 @@ function join() {
 function guestMsg(d) {
   if (!d) return;
   if (d.t === 'state') { G.list = d.list; if (G.role === 'guest') guestRender(); }
+  else if (d.t === 'micOff') { if (G.audio) { G.audio = false; applyLocal(); toast('Жүргізуші микрофоныңызды өшірді', 5000); } }
+  else if (d.t === 'micAllow') { if (!G.audio) $('micAsk').classList.remove('hide'); }
   else if (d.t === 'full') { G.ended = true; fail('Орын жоқ', 'Трансляциядағы қатысушылар саны толды.'); }
   else if (d.t === 'kick') { G.ended = true; leave(); fail('Сіз трансляциядан шығарылдыңыз', ''); }
   else if (d.t === 'end') { G.ended = true; leave(); fail('Трансляция аяқталды', 'Қатысқаныңызға рахмет!'); }
 }
 
+async function micOn() {
+  if (!G.local.getAudioTracks().length) {
+    try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); G.local.addTrack(a.getAudioTracks()[0]); }
+    catch (e) { toast('Микрофонға рұқсат берілмеді. Браузердің мекенжай жолындағы белгіні басып, микрофонды «Разрешить» етіңіз.', 9000); return; }
+    try { G.call?.close(); } catch (e) {}
+    G.call = G.peer.call(ROOM, G.local, { metadata: { kind: G.role === 'cam' ? 'hostcam' : 'guest' } });
+  }
+  G.audio = true; applyLocal(); toast('Микрофоныңыз қосулы');
+}
 function leave() { try { G.peer.destroy(); } catch (e) {} G.local.getTracks().forEach(t => t.stop()); }
 
 function guestView() {
   show('room'); clockStart();
-  G.bMic = tbtn('gMic', IC.mic, 'Микрофон', () => { if (!G.local.getAudioTracks().length) return toast('Микрофонға рұқсат жоқ'); G.audio = !G.audio; applyLocal(); });
+  G.bMic = tbtn('gMic', IC.mic, 'Микрофон', () => { if (!G.local.getAudioTracks().length) return micOn(); G.audio = !G.audio; applyLocal(); });
+  $('micYes').onclick = () => { $('micAsk').classList.add('hide'); micOn(); };
+  $('micNo').onclick = () => $('micAsk').classList.add('hide');
   G.bCam = tbtn('gCam', IC.cam, 'Камера', () => { if (!G.local.getVideoTracks().length) return toast('Камераға рұқсат жоқ'); G.video = !G.video; applyLocal(); });
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) tbtn('gFlip', IC.flip, 'Ауыстыру', flip);
   $('endBtn').textContent = 'Шығу';
