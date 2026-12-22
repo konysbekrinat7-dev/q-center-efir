@@ -685,7 +685,7 @@ function guestMsg(d) {
 async function micOn() {
   if (!G.local.getAudioTracks().length) {
     try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); G.local.addTrack(a.getAudioTracks()[0]); }
-    catch (e) { toast('Микрофонға рұқсат берілмеді. Браузердің мекенжай жолындағы белгіні басып, микрофонды «Разрешить» етіңіз.', 9000); return; }
+    catch (e) { toast(/Telegram|Instagram|FBAN|FBAV|WhatsApp|; wv\)/i.test(navigator.userAgent) ? 'Бұл қосымшаның ішкі браузері микрофонды бермейді. Сілтемені Chrome-да ашыңыз (⋮ → «Открыть в Chrome»).' : 'Микрофонға рұқсат берілмеді. Мекенжай жолының сол жағындағы белгіні басып, «Разрешения» → «Микрофон» → «Разрешить» етіңіз де, бетті жаңартыңыз.', 12000); return; }
     try { G.call?.close(); } catch (e) {}
     G.call = G.peer.call(ROOM, G.local, { metadata: { kind: G.role === 'cam' ? 'hostcam' : 'guest' } });
   }
@@ -715,7 +715,7 @@ function guestRender() {
 
 function camView() {
   show('camv'); $('camVid').srcObject = G.local; wakeLock();
-  $('cMic').onclick = () => { if (!G.local.getAudioTracks().length) return toast('Микрофонға рұқсат жоқ'); G.audio = !G.audio; applyLocal(); };
+  $('cMic').onclick = () => { if (!G.local.getAudioTracks().length) return micOn(); G.audio = !G.audio; applyLocal(); };
   $('cCam').onclick = () => { G.video = !G.video; applyLocal(); };
   $('cFlip').onclick = flip;
   $('camInfo').textContent = 'Экран сөнбейді';
