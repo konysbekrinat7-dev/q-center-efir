@@ -201,6 +201,8 @@ label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 6px}
     <h3>Қонақтарды шақыру</h3>
     <div class="lk"><div class="note">Осы сілтемені жіберіңіз — ол арқылы адамдар трансляцияға кіреді.</div><div class="u" id="uGuest"></div><button class="btn" data-copy="uGuest">Сілтемені көшіру</button></div>
     <div class="warn hide" id="fileWarn" style="margin-bottom:14px;font-size:14px;line-height:1.5"><b style="display:block;font-size:16px;margin-bottom:6px">Сілтеме әлі жұмыс істемейді</b>Бұл файл компьютерден ашылған, сондықтан оның сілтемесін телефон да, қонақтар да аша алмайды. Алдымен файлды интернетке жүктеңіз:<br><br>1. app.netlify.com/drop сайтын ашыңыз (тегін тіркеліңіз).<br>2. «Q-Center_Efir» қалтасын сол бетке сүйреп апарыңыз.<br>3. Берілген https://… сілтемені ашып, трансляцияны сол жерден бастаңыз.<br><br>Сонда QR-код пен қонақ сілтемесі дұрыс жұмыс істейді.</div>
+    <h3>Дыбыс</h3>
+    <div class="lk" id="aInfo" style="font-size:14px"></div>
     <h3>Қатысушылар <span id="pcnt" class="note"></span></h3>
     <div id="plist"></div>
   </aside>
@@ -231,7 +233,7 @@ const IC = {
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show = id => { for (const v of document.querySelectorAll('.view')) v.classList.toggle('hide', v.id !== id); };
-let tt; const toast = t => { const e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => e.classList.add('hide'), 3200); };
+let tt; const toast = (t, ms) => { const e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => e.classList.add('hide'), ms || 3200); };
 const fail = (t, p) => { $('msgT').textContent = t; $('msgP').textContent = p || ''; show('msg'); };
 const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const base = location.origin + location.pathname;
@@ -239,6 +241,21 @@ const qs = new URLSearchParams(location.search);
 const ROOM = qs.get('r');
 const PEERCFG = { debug: 1 };
 
+/* ---------- Дыбысты ойнату (iPhone/Android үшін де) ---------- */
+const routed = new Map(); // stream.id -> source node
+function audioCtx() { return G.actx || H.ctx || null; }
+function routeAudio(stream) {
+  if (!stream || routed.has(stream.id) || !stream.getAudioTracks().length) return;
+  const ctx = audioCtx(); if (!ctx) { $('tap').classList.remove('hide'); return; }
+  try { ctx.resume(); const src = ctx.createMediaStreamSource(stream); src.connect(ctx.destination); routed.set(stream.id, src); }
+  catch (e) { $('tap').classList.remove('hide'); }
+}
+function unroute(stream) { const n = stream && routed.get(stream.id); if (n) { try { n.disconnect(); } catch (e) {} routed.delete(stream.id); } }
+function playEl(v, stream, sound) {
+  if (routed.has(stream?.id)) { v.muted = true; v.play().catch(() => {}); return; }
+  v.muted = !sound;
+  v.play().catch(() => { if (!sound) return; v.muted = true; v.play().catch(() => {}); routeAudio(stream); });
+}
 /* ---------- Ортақ: дөңгелектерді салу ---------- */
 // list: [{id,name,hidden,audio,video,mirror}] ; streams: id -> MediaStream ; opts: {host, selfId, local}
 const bubs = new Map();
@@ -256,9 +273,9 @@ function renderBubbles(list, getStream, opts) {
     box.appendChild(b); // ретін сақтау
     const v = b.querySelector('video');
     const s = getStream(p.id);
-    if (s && v.srcObject !== s) { v.srcObject = s; v.play().catch(() => $('tap').classList.remove('hide')); }
     const self = p.id === opts.selfId || (opts.host && p.id === 'host');
-    v.muted = self;
+    if (s && v.srcObject !== s) { unroute(v.srcObject); v.srcObject = s; playEl(v, s, !self); }
+    else if (!s) v.muted = true;
     b.querySelector('.ava').textContent = initial(p.name);
     b.querySelector('.nm').textContent = (p.id === opts.selfId ? 'Мен' : p.name || 'Қатысушы');
     b.classList.toggle('me', p.id === opts.selfId);
@@ -270,9 +287,14 @@ function renderBubbles(list, getStream, opts) {
     b.classList.toggle('empty', !!p.empty);
     if (opts.host) b.querySelector('.hb').innerHTML = p.hidden ? IC.eye : IC.eyeOff;
   });
-  for (const [id, b] of bubs) if (!seen.has(id)) { b.querySelector('video').srcObject = null; b.remove(); bubs.delete(id); }
+  for (const [id, b] of bubs) if (!seen.has(id)) { const v = b.querySelector('video'); unroute(v.srcObject); v.srcObject = null; b.remove(); bubs.delete(id); }
 }
-$('tap').onclick = () => { for (const v of document.querySelectorAll('video')) v.play().catch(() => {}); $('tap').classList.add('hide'); };
+$('tap').onclick = () => {
+  const ctx = audioCtx(); ctx?.resume();
+  for (const v of document.querySelectorAll('video')) if (v.srcObject && !v.muted) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); routeAudio(v.srcObject); });
+  for (const v of document.querySelectorAll('video')) if (v.srcObject) v.play().catch(() => {});
+  $('tap').classList.add('hide');
+};
 
 function clockStart() { const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000); }
 function tbtn(id, icon, label, fn) { const b = document.createElement('button'); b.className = 't'; b.id = id; b.innerHTML = icon + '<span>' + label + '</span>'; b.onclick = fn; $('tbMid').appendChild(b); return b; }
@@ -295,7 +317,7 @@ function placeholderTrack() {
 
 async function pickScreen() {
   try {
-    const d = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: true });
+    const d = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude' });
     const vt = d.getVideoTracks()[0];
     vt.contentHint = 'detail';
     if (H.dispStream) H.dispStream.getTracks().forEach(t => { t.onended = null; t.stop(); });
@@ -305,6 +327,9 @@ async function pickScreen() {
     if (d.getAudioTracks().length) { H.sysSrc = H.ctx.createMediaStreamSource(new MediaStream(d.getAudioTracks())); H.sysSrc.connect(H.mixDest); if (H.recDest) H.sysSrc.connect(H.recDest); }
     setScreenTrack(vt);
     vt.onended = () => { setScreenTrack(placeholderTrack(), true); };
+    H.sys = d.getAudioTracks().length > 0;
+    if (!H.sys) toast('Компьютердің ішкі дыбысы (видео, музыка) бөлісілмеді. Қажет болса «Экран» түймесін басып, «Весь экран» таңдап, «Также поделиться системным звуком» белгісін қойыңыз.', 9000);
+    audioInfo();
     return true;
   } catch (e) { return false; }
 }
@@ -338,7 +363,7 @@ async function hostStart(ev) {
   try {
     H.micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     H.ctx.createMediaStreamSource(H.micStream).connect(H.micGain);
-  } catch (e) { toast('Микрофонға рұқсат берілмеді — дауыс телефоннан ғана болады'); }
+  } catch (e) { toast('Микрофонға рұқсат берілмеді — қонақтар сіздің дауысыңызды естімейді', 8000); }
   const ok = await pickScreen();
   if (!ok) setScreenTrack(placeholderTrack(), true);
   const id = 'qc' + Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-4);
@@ -363,8 +388,9 @@ function hostRoom(id) {
   }
   for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => copyText($(b.dataset.copy).textContent);
   $('reshare2').onclick = pickScreen;
-  H.bMic = tbtn('tMic', IC.mic, 'Микрофон', () => { const on = H.micGain.gain.value > 0; H.micGain.gain.value = on ? 0 : 1; setT(H.bMic, on ? IC.micOff : IC.mic, 'Микрофон', on ? 'off' : ''); });
+  H.bMic = tbtn('tMic', IC.mic, 'Микрофон', () => { const on = H.micGain.gain.value > 0; H.micGain.gain.value = on ? 0 : 1; setT(H.bMic, on ? IC.micOff : IC.mic, 'Микрофон', on ? 'off' : ''); audioInfo(); });
   if (!H.micStream) setT(H.bMic, IC.micOff, 'Микрофон', 'off');
+  audioInfo();
   tbtn('tScr', IC.screen, 'Экран', pickScreen);
   H.bMe = tbtn('tMe', IC.eyeOff, 'Мені жасыру', () => hostHide('host'));
   H.bRec = tbtn('tRec', IC.rec, 'Жазу', recToggle);
@@ -374,6 +400,14 @@ function hostRoom(id) {
   window.addEventListener('beforeunload', e => { if (H.P.size) { e.preventDefault(); e.returnValue = ''; } });
 }
 
+function audioInfo() {
+  const el = $('aInfo'); if (!el) return;
+  const on = H.micStream && H.micGain && H.micGain.gain.value > 0;
+  el.innerHTML = `<div>${on ? IC.mic : IC.micOff} Микрофоныңыз: <b style="color:${on ? 'var(--green)' : '#fca5a5'}">${H.micStream ? (on ? 'қосулы' : 'өшірулі') : 'рұқсат жоқ'}</b></div>`
+    + `<div>${IC.screen} Компьютер дыбысы: <b style="color:${H.sys ? 'var(--green)' : 'var(--gold2)'}">${H.sys ? 'бөлісілуде' : 'бөлісілмеген'}</b></div>`
+    + (H.micStream ? '' : '<div class="note">Браузердің мекенжай жолындағы құлып белгісін басып, микрофонға рұқсат беріңіз де, бетті қайта жүктеңіз.</div>')
+    + (H.sys ? '' : '<div class="note">Видео немесе музыка дыбысы керек болса: «Экран» → «Весь экран» → «Также поделиться системным звуком».</div>');
+}
 function copyText(t) {
   (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Сілтеме көшірілді'), () => {
     const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Сілтеме көшірілді'); } catch (e) { toast('Көшіру мүмкін болмады — сілтемені қолмен белгілеңіз'); } a.remove();
@@ -603,6 +637,8 @@ function join() {
   if (G.role === 'guest') { G.name = $('gName').value.trim(); if (!G.name) { $('gName').focus(); toast('Атыңызды жазыңыз'); return; } try { localStorage.setItem('qcName', G.name); } catch (e) {} }
   else G.name = 'Телефон-камера';
   $('joinBtn').disabled = true; $('joinBtn').textContent = 'Қосылуда…';
+  try { G.actx = new (window.AudioContext || window.webkitAudioContext)(); G.actx.resume(); const o = G.actx.createOscillator(), gn = G.actx.createGain(); gn.gain.value = 0; o.connect(gn); gn.connect(G.actx.destination); o.start(); o.stop(G.actx.currentTime + .05); } catch (e) {}
+  $('scr').muted = false; $('scr').play().catch(() => {});
   G.peer = new Peer(PEERCFG);
   G.peer.on('open', () => {
     G.conn = G.peer.connect(ROOM, { reliable: true, metadata: { role: G.role, name: G.name, audio: G.audio, video: G.video, facing: G.facing } });
@@ -616,7 +652,7 @@ function join() {
   G.peer.on('call', c => {
     c.answer();
     const md = c.metadata || {};
-    c.on('stream', s => { if (md.kind === 'screen') { $('scr').srcObject = s; $('scr').muted = false; $('scr').play().catch(() => $('tap').classList.remove('hide')); } else { G.streams.set(md.id, s); guestRender(); } });
+    c.on('stream', s => { if (md.kind === 'screen') { if ($('scr').srcObject !== s) { unroute($('scr').srcObject); $('scr').srcObject = s; playEl($('scr'), s, true); } } else { G.streams.set(md.id, s); guestRender(); } });
   });
   G.peer.on('error', e => {
     if (e.type === 'peer-unavailable') fail('Трансляция табылмады', 'Жүргізуші трансляцияны әлі бастамаған немесе аяқтап қойған.');
@@ -637,7 +673,6 @@ function leave() { try { G.peer.destroy(); } catch (e) {} G.local.getTracks().fo
 
 function guestView() {
   show('room'); clockStart();
-  $('scr').muted = false;
   G.bMic = tbtn('gMic', IC.mic, 'Микрофон', () => { if (!G.local.getAudioTracks().length) return toast('Микрофонға рұқсат жоқ'); G.audio = !G.audio; applyLocal(); });
   G.bCam = tbtn('gCam', IC.cam, 'Камера', () => { if (!G.local.getVideoTracks().length) return toast('Камераға рұқсат жоқ'); G.video = !G.video; applyLocal(); });
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) tbtn('gFlip', IC.flip, 'Ауыстыру', flip);
@@ -648,6 +683,7 @@ function guestView() {
 
 function guestRender() {
   const me = G.peer?.id;
+  for (const id of [...G.streams.keys()]) if (!G.list.some(p => p.id === id)) G.streams.delete(id);
   const list = G.list.map(p => p.id === me ? { ...p, audio: G.audio, video: G.video, mirror: G.facing === 'user' } : p);
   renderBubbles(list, id => id === me ? G.local : G.streams.get(id), { host: false, selfId: me });
   $('cnt').textContent = (G.list.length - 1) + ' қонақ';
@@ -662,7 +698,7 @@ function camView() {
   applyLocal();
 }
 
-window.__qc = { H, G, hostHide };
+window.__qc = { H, G, hostHide, routed };
 /* ---------- Іске қосу ---------- */
 if (typeof Peer === 'undefined') fail('Кітапхана жүктелмеді', 'Бетті қайта жүктеңіз.');
 else if (ROOM) preInit(qs.get('cam') ? 'cam' : 'guest');
