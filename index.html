@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>Q-Center Эфир</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--panel2:#1b2332;--line:#263043;--ink:#e8ecf3;--mut:#93a0b8;--gold:#e2b84d;--gold2:#f3d27e;--red:#ef4444;--green:#22c55e;--b:clamp(78px,10.5vw,150px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+.view{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:600;background:var(--gold);color:#1a1406;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn:focus-visible,.tb button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+input[type=text],select{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em}
+.logo i{width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-style:normal;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px}
+.note{font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;font-size:14px;max-width:90vw;box-shadow:0 10px 30px #0008}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Хост: басты бет ===== -->
+<style>
+#home{background:radial-gradient(1200px 600px at 85% 10%,#2a2410 0,transparent 60%),var(--bg);overflow:auto}
+#home .wrap{width:min(1100px,100%);display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+#home h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:18px 0 14px}
+#home h1 b{color:var(--gold)}
+#home p.lead{color:var(--mut);font-size:17px;max-width:520px;margin:0 0 26px}
+.demo{position:relative;aspect-ratio:16/10;border-radius:18px;background:linear-gradient(135deg,#1c2536,#111724);border:1px solid var(--line);overflow:hidden;max-width:560px}
+.demo .win{position:absolute;inset:8% 22% 14% 6%;border-radius:10px;background:#0f1522;border:1px solid var(--line)}
+.demo .win::before{content:"";position:absolute;left:8%;right:30%;top:16%;height:8%;border-radius:6px;background:#2a3650}
+.demo .win::after{content:"";position:absolute;left:8%;right:12%;top:34%;bottom:14%;border-radius:8px;background:repeating-linear-gradient(#1d2638 0 14%,transparent 14% 22%)}
+.demo .c{position:absolute;right:5%;width:17%;aspect-ratio:1;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle at 50% 38%,#d9b98a 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#3b5bdb 0 42%,transparent 43%),#24324a}
+.demo .c.a{bottom:6%}.demo .c.b{bottom:31%;border-color:#7aa2ff;background:radial-gradient(circle at 50% 38%,#c48f62 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#16a34a 0 42%,transparent 43%),#24324a}
+.demo .c.d{bottom:56%;border-color:#7aa2ff;background:radial-gradient(circle at 50% 38%,#e5c39b 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#be185d 0 42%,transparent 43%),#24324a}
+.steps{display:grid;gap:10px;margin-top:22px;max-width:560px}
+.steps div{display:flex;gap:12px;align-items:center;color:var(--mut);font-size:15px}
+.steps b{width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--gold);flex:none}
+#home form{display:grid;gap:16px}
+@media(max-width:860px){#home .wrap{grid-template-columns:1fr}#home{align-items:flex-start}.demo{display:none}}
+</style>
+<section id="home" class="view hide">
+  <div class="wrap">
+    <div>
+      <div class="logo"><i>Q</i>Q-Center Эфир</div>
+      <h1>Экраныңызды көрсетіп, <b>телефонды камера</b> етіп түсіндіріңіз</h1>
+      <p class="lead">Компьютер экраны — үлкен сахна. Телефоныңыз — веб-камера, сіз төменде дөңгелекте тұрасыз. Басқаларды сілтемемен шақырасыз, олар да дөңгелек болып сіздің үстіңізде көрінеді.</p>
+      <div class="demo" aria-hidden="true"><div class="win"></div><div class="c d"></div><div class="c b"></div><div class="c a"></div></div>
+    </div>
+    <div class="card">
+      <form id="hostForm">
+        <h2 style="margin:0;font-size:22px">Жаңа трансляция</h2>
+        <div><label class="l" for="hName">Атыңыз</label><input type="text" id="hName" maxlength="40" placeholder="Мысалы: Ринат" autocomplete="name"></div>
+        <div><label class="l" for="hMax">Қатысушылар саны (ең көбі)</label>
+          <select id="hMax"><option value="5">5 адам</option><option value="10" selected>10 адам</option><option value="15">15 адам</option><option value="20">20 адам</option></select>
+          <div class="note" style="margin-top:6px">Тікелей байланыс: 10 адамға дейін сапалы. Көбейсе интернетіңіздің жылдамдығына байланысты.</div>
+        </div>
+        <button class="btn" type="submit" id="startBtn"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Трансляцияны бастау</button>
+        <div class="steps">
+          <div><b>1</b>Қай экранды көрсететініңізді таңдайсыз</div>
+          <div><b>2</b>Телефонмен QR-кодты сканерлеп, камера ретінде қосасыз</div>
+          <div><b>3</b>Қонақтарға сілтеме жібересіз</div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Қонақ / телефон: кіру беті ===== -->
+<style>
+#pre .card{width:min(460px,100%);display:grid;gap:16px}
+#pre .pv{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#000}
+#pre .pv video{width:100%;height:100%;object-fit:cover}
+#pre .pv .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center;padding:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1}
+.tog{min-width:48px;min-height:48px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:inline-grid;place-items:center}
+.tog.off{background:#3a1717;border-color:#7f1d1d;color:#fca5a5}
+</style>
+<section id="pre" class="view hide">
+  <div class="card">
+    <div class="logo"><i>Q</i>Q-Center Эфир</div>
+    <h2 id="preTitle" style="margin:0;font-size:22px">Трансляцияға қосылу</h2>
+    <div class="pv"><video id="preVid" playsinline autoplay muted></video><div class="ph" id="prePh">Камера рұқсатын беріңіз</div></div>
+    <div class="row" id="preTogs">
+      <button class="tog" id="pMic" title="Микрофон" aria-label="Микрофон"></button>
+      <button class="tog" id="pCam" title="Камера" aria-label="Камера"></button>
+      <button class="tog" id="pFlip" title="Камераны ауыстыру" aria-label="Камераны ауыстыру"></button>
+    </div>
+    <div id="preNameBox"><label class="l" for="gName">Атыңыз</label><input type="text" id="gName" maxlength="40" placeholder="Атыңызды жазыңыз" autocomplete="name"></div>
+    <button class="btn" id="joinBtn">Қосылу</button>
+    <div class="note" id="preNote"></div>
+  </div>
+</section>
+
+<!-- ===== Телефон: камера режимі ===== -->
+<style>
+#camv{background:#000;padding:0}
+#camv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camv .bar{position:absolute;left:0;right:0;bottom:0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;background:linear-gradient(transparent,#000c)}
+#camv .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 16px 14px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000c,transparent);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;margin-right:8px;box-shadow:0 0 0 4px #22c55e33}
+#camv .bar .tog{width:58px;height:58px;border-radius:50%;background:#ffffff1f;border-color:#ffffff30}
+#camv .bar .tog.off{background:#7f1d1d}
+</style>
+<section id="camv" class="view hide">
+  <video id="camVid" playsinline autoplay muted></video>
+  <div class="top"><span><span class="dot"></span><span id="camStat">Компьютерге қосылды</span></span><span class="note" id="camInfo" style="color:#fff9"></span></div>
+  <div class="bar">
+    <button class="tog" id="cMic" aria-label="Микрофон"></button>
+    <button class="tog" id="cCam" aria-label="Камера"></button>
+    <button class="tog" id="cFlip" aria-label="Камераны ауыстыру"></button>
+  </div>
+</section>
+
+<!-- ===== Бөлме (хост және қонақ) ===== -->
+<style>
+#room{padding:0;display:block}
+#stage{position:absolute;inset:0 0 76px 0;background:#05070b;overflow:hidden}
+#room.side #stage{right:360px}
+#scr{width:100%;height:100%;object-fit:contain;background:#05070b}
+#noScr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:30px}
+#noScr .btn{margin-top:14px}
+#bubbles{position:absolute;right:18px;bottom:18px;top:18px;display:flex;flex-direction:column-reverse;flex-wrap:wrap-reverse;align-content:flex-start;align-items:flex-end;gap:12px;pointer-events:none}
+.bub{position:relative;width:var(--b);height:var(--b);border-radius:50%;pointer-events:auto;flex:none}
+.bub .ring{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:3px solid #7aa2ff;background:#1b2332;box-shadow:0 8px 24px #000a}
+.bub.me .ring,.bub[data-id=host] .ring{border-color:var(--gold)}
+.bub video{width:100%;height:100%;object-fit:cover}
+.bub.mir video{transform:scaleX(-1)}
+.bub .ava{position:absolute;inset:0;display:none;place-items:center;font-size:calc(var(--b)*.36);font-weight:700;color:var(--gold2);background:#1b2332}
+.bub.nv .ava{display:grid}
+.bub .nm{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);max-width:130%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600;background:#000b;padding:2px 8px;border-radius:99px}
+.bub .mo{position:absolute;right:2px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--red);display:none;place-items:center}
+.bub .mo svg{width:15px;height:15px}
+.bub.na .mo{display:grid}
+.bub .hb{position:absolute;left:2px;top:2px;width:30px;height:30px;border-radius:50%;background:#000c;display:none;place-items:center;border:1px solid #ffffff40}
+.bub .hb svg{width:16px;height:16px}
+.host-ui .bub:hover .hb,.host-ui .bub:focus-within .hb{display:grid}
+.bub.gh{opacity:.35}.bub.gh .ring{border-style:dashed}
+.bub.gone{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bub.empty .ring{border-style:dashed;border-color:#ffffff40}
+.tb{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:var(--panel);border-top:1px solid var(--line)}
+.tb .mid{display:flex;gap:8px;align-items:center}
+.tb button.t{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;padding:6px 8px;border-radius:12px;font-size:11px;color:var(--mut)}
+.tb button.t:hover{background:var(--panel2);color:var(--ink)}
+.tb button.t.off{color:#fca5a5}.tb button.t.on{color:var(--gold)}
+.tb button.t.rec{color:#fff;background:#7f1d1d}
+.tb .info{font-size:13px;color:var(--mut);display:flex;gap:14px;align-items:center;white-space:nowrap}
+.tb .live{color:#fff;background:var(--red);padding:3px 9px;border-radius:8px;font-weight:700;font-size:12px}
+.tb .endb{background:var(--red);color:#fff;min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;font-size:14px}
+#side{position:absolute;top:0;right:0;bottom:76px;width:360px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:18px;display:none}
+#room.side #side{display:block}
+#side h3{font-size:15px;margin:18px 0 10px}#side h3:first-child{margin-top:0}
+.lk{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.lk .u{font-size:12px;color:var(--mut);word-break:break-all;background:var(--bg);border-radius:8px;padding:8px}
+.qr{background:#fff;border-radius:12px;padding:10px;width:180px;margin:0 auto}
+.qr svg{width:100%;height:auto;display:block}
+.pp{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pp .n{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .n small{display:block;color:var(--mut);font-size:12px}
+.pp button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
+.pp button svg{width:18px;height:18px}
+.pp .st svg{width:16px;height:16px;color:var(--mut)}
+.pp .st .x{color:#fca5a5}
+.warn{background:#2a1f08;border:1px solid #6b4f12;color:var(--gold2);border-radius:12px;padding:12px;font-size:13px}
+#tap{position:absolute;inset:0;display:grid;place-items:center;background:#000a;z-index:5}
+@media(max-width:900px){#room.side #stage{right:0}#side{width:100%;z-index:6}.tb .info .lbl{display:none}}
+@media(max-width:600px){.tb button.t{min-width:48px;font-size:0;gap:0}.tb .info{display:none}.tb{padding:0 8px}}
+</style>
+<section id="room" class="view hide">
+  <div id="stage">
+    <video id="scr" playsinline autoplay muted></video>
+    <div id="noScr" class="hide"><div><div id="noScrT">Экран көрсетілмей тұр</div><button class="btn hide" id="reshare2">Экранды таңдау</button></div></div>
+    <div id="bubbles"></div>
+    <div id="tap" class="hide"><button class="btn">Дыбысты қосу үшін басыңыз</button></div>
+  </div>
+  <div class="tb">
+    <div class="info"><span class="live">ЭФИР</span><span id="clock">00:00</span><span id="cnt"></span></div>
+    <div class="mid" id="tbMid"></div>
+    <button class="endb" id="endBtn">Аяқтау</button>
+  </div>
+  <aside id="side">
+    <h3>Телефонды камера ретінде қосу</h3>
+    <div class="lk"><div class="qr" id="qrCam"></div><div class="note">Телефон камерасымен QR-кодты сканерлеңіз немесе сілтемені телефонға жіберіңіз.</div><div class="u" id="uCam"></div><button class="btn sec" data-copy="uCam">Сілтемені көшіру</button></div>
+    <h3>Қонақтарды шақыру</h3>
+    <div class="lk"><div class="note">Осы сілтемені жіберіңіз — ол арқылы адамдар трансляцияға кіреді.</div><div class="u" id="uGuest"></div><button class="btn" data-copy="uGuest">Сілтемені көшіру</button></div>
+    <div class="warn hide" id="fileWarn" style="margin-bottom:14px;font-size:14px;line-height:1.5"><b style="display:block;font-size:16px;margin-bottom:6px">Сілтеме әлі жұмыс істемейді</b>Бұл файл компьютерден ашылған, сондықтан оның сілтемесін телефон да, қонақтар да аша алмайды. Алдымен файлды интернетке жүктеңіз:<br><br>1. app.netlify.com/drop сайтын ашыңыз (тегін тіркеліңіз).<br>2. «Q-Center_Efir» қалтасын сол бетке сүйреп апарыңыз.<br>3. Берілген https://… сілтемені ашып, трансляцияны сол жерден бастаңыз.<br><br>Сонда QR-код пен қонақ сілтемесі дұрыс жұмыс істейді.</div>
+    <h3>Қатысушылар <span id="pcnt" class="note"></span></h3>
+    <div id="plist"></div>
+  </aside>
+</section>
+
+<!-- ===== Хабарлама беті ===== -->
+<section id="msg" class="view hide"><div class="card" style="width:min(440px,100%);text-align:center;display:grid;gap:14px"><div class="logo" style="justify-content:center"><i>Q</i>Q-Center Эфир</div><h2 id="msgT" style="margin:0;font-size:22px"></h2><p id="msgP" class="note" style="margin:0;font-size:15px"></p><button class="btn sec" onclick="location.reload()">Қайта жүктеу</button></div></section>
+<div id="toast" class="hide"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const IC = {
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',
+  micOff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v1a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3M5 10a7 7 0 0 0 11.7 5.2M19 10a7 7 0 0 1-.6 2.8M12 17v5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+  camOff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M16 16H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2m4 0h4a2 2 0 0 1 2 2v4l6-3v10"/></svg>',
+  flip:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2M14 9v2h-2M10 17v-2h2"/></svg>',
+  screen:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  eye:'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.7M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',
+  rec:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
+  kick:'<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = id => { for (const v of document.querySelectorAll('.view')) v.classList.toggle('hide', v.id !== id); };
+let tt; const toast = t => { const e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => e.classList.add('hide'), 3200); };
+const fail = (t, p) => { $('msgT').textContent = t; $('msgP').textContent = p || ''; show('msg'); };
+const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
+const base = location.origin + location.pathname;
+const qs = new URLSearchParams(location.search);
+const ROOM = qs.get('r');
+const PEERCFG = { debug: 1 };
+
+/* ---------- Ортақ: дөңгелектерді салу ---------- */
+// list: [{id,name,hidden,audio,video,mirror}] ; streams: id -> MediaStream ; opts: {host, selfId, local}
+const bubs = new Map();
+function renderBubbles(list, getStream, opts) {
+  const box = $('bubbles'); const seen = new Set();
+  list.forEach((p, i) => {
+    seen.add(p.id);
+    let b = bubs.get(p.id);
+    if (!b) {
+      b = document.createElement('div'); b.className = 'bub'; b.dataset.id = p.id;
+      b.innerHTML = '<div class="ring"><video playsinline autoplay></video><div class="ava"></div></div><div class="nm"></div><div class="mo">' + IC.micOff + '</div>' + (opts.host ? '<button class="hb" aria-label="Жасыру/көрсету"></button>' : '');
+      if (opts.host) b.querySelector('.hb').onclick = () => opts.onHide(p.id);
+      bubs.set(p.id, b);
+    }
+    box.appendChild(b); // ретін сақтау
+    const v = b.querySelector('video');
+    const s = getStream(p.id);
+    if (s && v.srcObject !== s) { v.srcObject = s; v.play().catch(() => $('tap').classList.remove('hide')); }
+    const self = p.id === opts.selfId || (opts.host && p.id === 'host');
+    v.muted = self;
+    b.querySelector('.ava').textContent = initial(p.name);
+    b.querySelector('.nm').textContent = (p.id === opts.selfId ? 'Мен' : p.name || 'Қатысушы');
+    b.classList.toggle('me', p.id === opts.selfId);
+    b.classList.toggle('nv', !s || p.video === false || !(s && s.getVideoTracks().length));
+    b.classList.toggle('na', p.audio === false);
+    b.classList.toggle('mir', !!p.mirror);
+    b.classList.toggle('gh', !!(opts.host && p.hidden));
+    b.classList.toggle('gone', !!(!opts.host && p.hidden));
+    b.classList.toggle('empty', !!p.empty);
+    if (opts.host) b.querySelector('.hb').innerHTML = p.hidden ? IC.eye : IC.eyeOff;
+  });
+  for (const [id, b] of bubs) if (!seen.has(id)) { b.querySelector('video').srcObject = null; b.remove(); bubs.delete(id); }
+}
+$('tap').onclick = () => { for (const v of document.querySelectorAll('video')) v.play().catch(() => {}); $('tap').classList.add('hide'); };
+
+function clockStart() { const t0 = Date.now(); setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000); }
+function tbtn(id, icon, label, fn) { const b = document.createElement('button'); b.className = 't'; b.id = id; b.innerHTML = icon + '<span>' + label + '</span>'; b.onclick = fn; $('tbMid').appendChild(b); return b; }
+function setT(b, icon, label, cls) { b.innerHTML = icon + '<span>' + label + '</span>'; b.className = 't' + (cls ? ' ' + cls : ''); }
+async function wakeLock() { try { await navigator.wakeLock?.request('screen'); } catch (e) {} document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); }); }
+
+/* =====================================================
+   ХОСТ
+   ===================================================== */
+const H = { peer: null, name: '', max: 10, out: null, ctx: null, micGain: null, mixDest: null, micStream: null, sysSrc: null, dispStream: null, ph: null,
+  P: new Map(), // id -> {conn, role, name, stream, audio, video, facing, hidden, out:{}, src}
+  hostHidden: false, cam: null, rec: null };
+
+function placeholderTrack() {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d');
+  const paint = () => { g.fillStyle = '#05070b'; g.fillRect(0, 0, 1280, 720); g.fillStyle = '#93a0b8'; g.font = '600 34px Onest, sans-serif'; g.textAlign = 'center'; g.fillText('Экран көрсетілмей тұр', 640, 370); };
+  paint(); H.ph = setInterval(paint, 1000);
+  return c.captureStream(2).getVideoTracks()[0];
+}
+
+async function pickScreen() {
+  try {
+    const d = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: true });
+    const vt = d.getVideoTracks()[0];
+    vt.contentHint = 'detail';
+    if (H.dispStream) H.dispStream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+    H.dispStream = d;
+    // жүйе дыбысы
+    if (H.sysSrc) { try { H.sysSrc.disconnect(); } catch (e) {} H.sysSrc = null; }
+    if (d.getAudioTracks().length) { H.sysSrc = H.ctx.createMediaStreamSource(new MediaStream(d.getAudioTracks())); H.sysSrc.connect(H.mixDest); if (H.recDest) H.sysSrc.connect(H.recDest); }
+    setScreenTrack(vt);
+    vt.onended = () => { setScreenTrack(placeholderTrack(), true); };
+    return true;
+  } catch (e) { return false; }
+}
+
+function setScreenTrack(t, isPh) {
+  if (!isPh && H.ph) { clearInterval(H.ph); H.ph = null; }
+  const old = H.out.getVideoTracks()[0];
+  if (old) { H.out.removeTrack(old); if (old === H.phTrack && old !== t) old.stop(); }
+  if (isPh) H.phTrack = t;
+  H.out.addTrack(t);
+  for (const r of H.P.values()) {
+    const s = r.out.screen?.peerConnection?.getSenders().find(x => x.track && x.track.kind === 'video');
+    if (s) s.replaceTrack(t).catch(() => {});
+  }
+  $('scr').srcObject = H.out;
+  $('noScr').classList.toggle('hide', !isPh);
+  $('reshare2').classList.toggle('hide', !isPh);
+  H.isPh = !!isPh;
+}
+
+async function hostStart(ev) {
+  ev.preventDefault();
+  H.name = $('hName').value.trim() || 'Жүргізуші';
+  H.max = +$('hMax').value;
+  try { localStorage.setItem('qcName', H.name); } catch (e) {}
+  $('startBtn').disabled = true;
+  H.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  H.mixDest = H.ctx.createMediaStreamDestination();
+  H.micGain = H.ctx.createGain(); H.micGain.connect(H.mixDest);
+  H.out = new MediaStream([H.mixDest.stream.getAudioTracks()[0]]);
+  try {
+    H.micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    H.ctx.createMediaStreamSource(H.micStream).connect(H.micGain);
+  } catch (e) { toast('Микрофонға рұқсат берілмеді — дауыс телефоннан ғана болады'); }
+  const ok = await pickScreen();
+  if (!ok) setScreenTrack(placeholderTrack(), true);
+  const id = 'qc' + Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-4);
+  H.peer = new Peer(id, PEERCFG);
+  H.peer.on('open', () => hostRoom(id));
+  H.peer.on('error', e => { if (e.type === 'peer-unavailable') return; toast('Байланыс қатесі: ' + e.type); if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') setTimeout(() => H.peer.reconnect(), 2000); });
+  H.peer.on('disconnected', () => { setTimeout(() => { if (!H.peer.destroyed) H.peer.reconnect(); }, 1500); });
+  H.peer.on('connection', hostConn);
+  H.peer.on('call', c => hostCall(c));
+}
+
+function hostRoom(id) {
+  show('room'); $('room').classList.add('host-ui', 'side');
+  const uCam = base + '?r=' + id + '&cam=1', uGuest = base + '?r=' + id;
+  $('uCam').textContent = uCam; $('uGuest').textContent = uGuest;
+  try { const q = qrcode(0, 'M'); q.addData(uCam); q.make(); $('qrCam').innerHTML = q.createSvgTag(4, 0); } catch (e) {}
+  if (location.protocol === 'file:') {
+    $('fileWarn').classList.remove('hide');
+    for (const e of document.querySelectorAll('#side .lk')) e.classList.add('hide');
+    for (const e of document.querySelectorAll('#side h3')) if (!e.querySelector('#pcnt')) e.classList.add('hide');
+    $('side').prepend($('fileWarn'));
+  }
+  for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => copyText($(b.dataset.copy).textContent);
+  $('reshare2').onclick = pickScreen;
+  H.bMic = tbtn('tMic', IC.mic, 'Микрофон', () => { const on = H.micGain.gain.value > 0; H.micGain.gain.value = on ? 0 : 1; setT(H.bMic, on ? IC.micOff : IC.mic, 'Микрофон', on ? 'off' : ''); });
+  if (!H.micStream) setT(H.bMic, IC.micOff, 'Микрофон', 'off');
+  tbtn('tScr', IC.screen, 'Экран', pickScreen);
+  H.bMe = tbtn('tMe', IC.eyeOff, 'Мені жасыру', () => hostHide('host'));
+  H.bRec = tbtn('tRec', IC.rec, 'Жазу', recToggle);
+  H.bSide = tbtn('tSide', IC.users, 'Қатысушылар', () => { $('room').classList.toggle('side'); });
+  $('endBtn').onclick = hostEnd;
+  clockStart(); hostRender();
+  window.addEventListener('beforeunload', e => { if (H.P.size) { e.preventDefault(); e.returnValue = ''; } });
+}
+
+function copyText(t) {
+  (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Сілтеме көшірілді'), () => {
+    const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Сілтеме көшірілді'); } catch (e) { toast('Көшіру мүмкін болмады — сілтемені қолмен белгілеңіз'); } a.remove();
+  });
+}
+
+function guests() { return [...H.P.entries()].filter(([, r]) => r.role === 'guest'); }
+
+function hostState() {
+  const cam = H.cam && H.P.get(H.cam);
+  const list = [{ id: 'host', name: H.name, hidden: H.hostHidden, audio: cam ? cam.audio : false, video: cam ? cam.video !== false : false, mirror: false, empty: !cam }];
+  for (const [id, r] of guests()) list.push({ id, name: r.name, hidden: r.hidden, audio: r.audio, video: r.video, mirror: false });
+  return list;
+}
+
+function hostRender() {
+  const list = hostState();
+  const camR = H.cam && H.P.get(H.cam);
+  list[0].mirror = !!(camR && camR.facing === 'user');
+  renderBubbles(list, id => id === 'host' ? camR?.stream : H.P.get(id)?.stream, { host: true, onHide: hostHide });
+  const n = guests().length;
+  $('cnt').innerHTML = esc(n) + ' <span class="lbl">қонақ</span>';
+  $('pcnt').textContent = n + '/' + H.max;
+  setT(H.bMe, H.hostHidden ? IC.eye : IC.eyeOff, H.hostHidden ? 'Мені көрсету' : 'Мені жасыру', H.hostHidden ? 'on' : '');
+  // қатысушылар тізімі
+  const rows = [];
+  rows.push(`<div class="pp"><div class="n">${esc(H.name)} (мен)<small>${camR ? 'Телефон-камера қосылған' : 'Телефон әлі қосылмаған'}</small></div><span class="st">${camR ? (camR.audio === false ? IC.micOff.replace('<svg', '<svg class="x"') : IC.mic) : IC.phone}</span><button data-h="host" aria-label="Жасыру">${H.hostHidden ? IC.eye : IC.eyeOff}</button></div>`);
+  for (const [id, r] of guests()) rows.push(`<div class="pp"><div class="n">${esc(r.name)}<small>${r.hidden ? 'Жасырылған' : 'Экранда'}</small></div><span class="st">${r.audio === false ? IC.micOff.replace('<svg', '<svg class="x"') : IC.mic}${r.video === false ? IC.camOff.replace('<svg', '<svg class="x"') : IC.cam}</span><button data-h="${esc(id)}" aria-label="Жасыру">${r.hidden ? IC.eye : IC.eyeOff}</button><button data-k="${esc(id)}" aria-label="Шығару" title="Шығару">${IC.kick}</button></div>`);
+  if (!n) rows.push('<div class="note" style="padding:12px 0">Әзірге қонақ жоқ. Сілтемені жіберіңіз.</div>');
+  $('plist').innerHTML = rows.join('');
+  for (const b of $('plist').querySelectorAll('[data-h]')) b.onclick = () => hostHide(b.dataset.h);
+  for (const b of $('plist').querySelectorAll('[data-k]')) b.onclick = () => hostKick(b.dataset.k);
+}
+
+function broadcast() { const list = hostState(); for (const [, r] of guests()) if (r.conn.open) r.conn.send({ t: 'state', list }); hostRender(); }
+
+function hostHide(id) {
+  if (id === 'host') H.hostHidden = !H.hostHidden; else { const r = H.P.get(id); if (r) r.hidden = !r.hidden; }
+  broadcast();
+}
+
+function hostKick(id) { const r = H.P.get(id); if (!r) return; try { r.conn.send({ t: 'kick' }); } catch (e) {} setTimeout(() => hostDrop(id), 300); }
+
+function hostConn(conn) {
+  const meta = conn.metadata || {};
+  const role = meta.role === 'cam' ? 'cam' : 'guest';
+  if (role === 'guest' && guests().length >= H.max) { conn.on('open', () => { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 400); }); return; }
+  if (role === 'cam' && H.cam && H.cam !== conn.peer) hostDrop(H.cam);
+  const r = { conn, role, name: String(meta.name || 'Қатысушы').slice(0, 40), stream: null, audio: meta.audio !== false, video: meta.video !== false, facing: meta.facing || 'user', hidden: false, out: {} };
+  H.P.set(conn.peer, r);
+  if (role === 'cam') H.cam = conn.peer;
+  conn.on('open', () => {
+    if (role === 'cam') { toast('Телефон-камера қосылды'); }
+    else {
+      toast(r.name + ' қосылды');
+      r.out.screen = H.peer.call(conn.peer, H.out, { metadata: { kind: 'screen' } });
+      const cam = H.cam && H.P.get(H.cam);
+      if (cam?.stream) fwd(conn.peer, 'host', cam.stream);
+      for (const [gid, g] of guests()) if (gid !== conn.peer && g.stream) fwd(conn.peer, gid, g.stream);
+    }
+    broadcast();
+  });
+  conn.on('data', d => {
+    const r = H.P.get(conn.peer); if (!r || !d) return;
+    if (d.t === 'media') { r.audio = d.audio; r.video = d.video; if (d.facing) r.facing = d.facing; broadcast(); }
+  });
+  conn.on('close', () => hostDrop(conn.peer));
+  conn.on('error', () => hostDrop(conn.peer));
+}
+
+function fwd(toId, srcId, stream) {
+  const to = H.P.get(toId); if (!to) return;
+  try { to.out[srcId]?.close(); } catch (e) {}
+  to.out[srcId] = H.peer.call(toId, stream, { metadata: { kind: 'cam', id: srcId } });
+}
+
+function hostCall(call, tries = 0) {
+  const id = call.peer, r = H.P.get(id);
+  if (!r) { if (tries < 10) setTimeout(() => hostCall(call, tries + 1), 300); else call.close(); return; }
+  call.answer();
+  r.inCall = call;
+  call.on('stream', s => {
+    if (r.stream === s) return;
+    r.stream = s;
+    if (H.recDest && s.getAudioTracks().length) { try { r.src = H.ctx.createMediaStreamSource(s); r.src.connect(H.recDest); } catch (e) {} }
+    const srcId = r.role === 'cam' ? 'host' : id;
+    for (const [gid] of guests()) if (gid !== id) fwd(gid, srcId, s);
+    hostRender();
+  });
+}
+
+function hostDrop(id) {
+  const r = H.P.get(id); if (!r) return;
+  H.P.delete(id);
+  const srcId = r.role === 'cam' ? 'host' : id;
+  if (r.role === 'cam' && H.cam === id) { H.cam = null; toast('Телефон-камера ажыратылды'); }
+  else if (r.role === 'guest') toast(r.name + ' шықты');
+  for (const [, g] of guests()) { try { g.out[srcId]?.close(); } catch (e) {} delete g.out[srcId]; }
+  for (const c of Object.values(r.out)) { try { c.close(); } catch (e) {} }
+  try { r.inCall?.close(); } catch (e) {} try { r.conn.close(); } catch (e) {}
+  try { r.src?.disconnect(); } catch (e) {}
+  broadcast();
+}
+
+let endArm = 0;
+function hostEnd() {
+  if (Date.now() - endArm > 3000) { endArm = Date.now(); $('endBtn').textContent = 'Растау үшін тағы басыңыз'; setTimeout(() => $('endBtn').textContent = 'Аяқтау', 3000); return; }
+  if (H.rec) recToggle();
+  for (const [, r] of H.P) { try { r.conn.send({ t: 'end' }); } catch (e) {} }
+  setTimeout(() => { try { H.peer.destroy(); } catch (e) {} H.out?.getTracks().forEach(t => t.stop()); H.dispStream?.getTracks().forEach(t => t.stop()); H.micStream?.getTracks().forEach(t => t.stop()); H.P.clear(); fail('Трансляция аяқталды', 'Барлық қатысушылар ажыратылды.'); }, 400);
+}
+
+/* ---- Жазу (экран + дөңгелектер + барлық дыбыс) ---- */
+function recToggle() {
+  if (H.rec) { H.rec.mr.stop(); return; }
+  const vt = H.out.getVideoTracks()[0]; const st = vt.getSettings ? vt.getSettings() : {};
+  let W = st.width || 1280, Hh = st.height || 720; if (W > 1920) { Hh = Math.round(Hh * 1920 / W); W = 1920; }
+  W -= W % 2; Hh -= Hh % 2;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d');
+  H.recDest = H.ctx.createMediaStreamDestination();
+  H.micGain.connect(H.recDest); if (H.sysSrc) H.sysSrc.connect(H.recDest);
+  for (const r of H.P.values()) if (r.stream?.getAudioTracks().length) { try { r.src = H.ctx.createMediaStreamSource(r.stream); r.src.connect(H.recDest); } catch (e) {} }
+  const scr = $('scr');
+  const draw = () => {
+    g.fillStyle = '#05070b'; g.fillRect(0, 0, W, Hh);
+    const vw = scr.videoWidth, vh = scr.videoHeight;
+    if (vw && vh) { const s = Math.min(W / vw, Hh / vh), dw = vw * s, dh = vh * s; g.drawImage(scr, (W - dw) / 2, (Hh - dh) / 2, dw, dh); }
+    const size = Math.round(Hh * .17), m = Math.round(Hh * .03), gap = Math.round(Hh * .02);
+    let col = 0, row = 0;
+    for (const p of hostState()) {
+      if (p.hidden || p.empty) continue;
+      const v = bubs.get(p.id)?.querySelector('video');
+      const x = W - m - size - col * (size + gap), y = Hh - m - size - row * (size + gap);
+      g.save(); g.beginPath(); g.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2); g.closePath(); g.clip();
+      g.fillStyle = '#1b2332'; g.fillRect(x, y, size, size);
+      if (v && v.videoWidth && p.video !== false) { const k = Math.max(size / v.videoWidth, size / v.videoHeight), dw = v.videoWidth * k, dh = v.videoHeight * k; g.drawImage(v, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh); }
+      else { g.fillStyle = '#f3d27e'; g.font = `700 ${Math.round(size * .36)}px Onest, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initial(p.name), x + size / 2, y + size / 2); }
+      g.restore();
+      g.lineWidth = Math.max(3, size * .03); g.strokeStyle = p.id === 'host' ? '#e2b84d' : '#7aa2ff'; g.beginPath(); g.arc(x + size / 2, y + size / 2, size / 2 - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+      row++; if (Hh - m - size - row * (size + gap) < m) { row = 0; col++; }
+    }
+  };
+  const tk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' })));
+  tk.onmessage = draw; draw();
+  const ms = new MediaStream([cv.captureStream(30).getVideoTracks()[0], H.recDest.stream.getAudioTracks()[0]]);
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const type = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  let mr; try { mr = new MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 5e6 }); } catch (e) { toast('Бұл браузер жазуды қолдамайды'); tk.terminate(); return; }
+  const chunks = []; mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const t0 = Date.now(); const ti = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); setT(H.bRec, IC.rec, String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'), 'rec'); }, 500);
+  mr.onstop = () => {
+    clearInterval(ti); tk.terminate(); try { H.micGain.disconnect(H.recDest); } catch (e) {} for (const r of H.P.values()) { try { r.src?.disconnect(); } catch (e) {} r.src = null; } try { H.sysSrc?.disconnect(H.recDest); } catch (e) {} H.recDest = null;
+    const ext = (mr.mimeType || type).includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type: mr.mimeType || type });
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Эфир_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}-${p2(d.getMinutes())}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    H.rec = null; setT(H.bRec, IC.rec, 'Жазу'); toast('Жазба сақталды (Жүктеулер қалтасы)');
+  };
+  mr.start(1000); H.rec = { mr };
+  toast('Жазу басталды');
+}
+
+/* =====================================================
+   ҚОНАҚ және ТЕЛЕФОН-КАМЕРА
+   ===================================================== */
+const G = { peer: null, conn: null, local: new MediaStream(), facing: 'user', audio: true, video: true, name: '', role: 'guest', streams: new Map(), list: [], call: null };
+
+async function getCam(facing) {
+  try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch (e) { return null; }
+}
+
+async function preInit(role) {
+  G.role = role;
+  show('pre');
+  if (role === 'cam') { G.audio = false; $('preTitle').textContent = 'Телефонды камера ретінде қосу'; $('preNameBox').classList.add('hide'); $('joinBtn').textContent = 'Камераны қосу'; $('preNote').textContent = 'Телефонды тұрақты жерге қойыңыз. Дауыс компьютердің микрофонынан жүреді, сондықтан телефон микрофоны әдепкіде өшірулі.'; }
+  else { try { $('gName').value = localStorage.getItem('qcName') || ''; } catch (e) {} $('preNote').textContent = 'Камера мен микрофонды қосуға рұқсат сұралады.'; }
+  if (!navigator.mediaDevices?.getUserMedia) { $('prePh').textContent = 'Камераға қол жеткізу үшін сайт https арқылы ашылуы керек'; }
+  else {
+    const v = await getCam(G.facing); if (v) { G.local.addTrack(v.getVideoTracks()[0]); $('prePh').classList.add('hide'); } else { G.video = false; $('prePh').textContent = 'Камераға рұқсат жоқ — тек дауыспен қосыла аласыз'; }
+    try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); G.local.addTrack(a.getAudioTracks()[0]); } catch (e) { G.audio = false; }
+    applyLocal();
+    $('preVid').srcObject = G.local;
+  }
+  $('pMic').onclick = () => { G.audio = !G.audio; applyLocal(); };
+  $('pCam').onclick = () => { G.video = !G.video; applyLocal(); };
+  $('pFlip').onclick = flip;
+  $('joinBtn').onclick = join;
+  paintTogs();
+}
+
+function applyLocal() {
+  const a = G.local.getAudioTracks()[0], v = G.local.getVideoTracks()[0];
+  if (a) a.enabled = G.audio; else G.audio = false;
+  if (v) v.enabled = G.video; else G.video = false;
+  $('preVid').style.transform = G.facing === 'user' ? 'scaleX(-1)' : '';
+  $('camVid').style.transform = G.facing === 'user' ? 'scaleX(-1)' : '';
+  paintTogs();
+  if (G.conn?.open) G.conn.send({ t: 'media', audio: G.audio, video: G.video, facing: G.facing });
+  if (G.role === 'guest' && G.list.length) guestRender();
+}
+
+function paintTogs() {
+  for (const [m, c, f] of [['pMic', 'pCam', 'pFlip'], ['cMic', 'cCam', 'cFlip']]) {
+    $(m).innerHTML = G.audio ? IC.mic : IC.micOff; $(m).classList.toggle('off', !G.audio);
+    $(c).innerHTML = G.video ? IC.cam : IC.camOff; $(c).classList.toggle('off', !G.video);
+    $(f).innerHTML = IC.flip;
+  }
+  if (G.bMic) setT(G.bMic, G.audio ? IC.mic : IC.micOff, 'Микрофон', G.audio ? '' : 'off');
+  if (G.bCam) setT(G.bCam, G.video ? IC.cam : IC.camOff, 'Камера', G.video ? '' : 'off');
+}
+
+async function flip() {
+  const nf = G.facing === 'user' ? 'environment' : 'user';
+  const s = await getCam(nf); if (!s) { toast('Екінші камера табылмады'); return; }
+  const nt = s.getVideoTracks()[0], old = G.local.getVideoTracks()[0];
+  nt.enabled = G.video;
+  if (old) { G.local.removeTrack(old); old.stop(); }
+  G.local.addTrack(nt); G.facing = nf;
+  const snd = G.call?.peerConnection?.getSenders().find(x => x.track && x.track.kind === 'video');
+  if (snd) await snd.replaceTrack(nt).catch(() => {});
+  $('preVid').srcObject = G.local; $('camVid').srcObject = G.local;
+  applyLocal();
+}
+
+function join() {
+  if (G.role === 'guest') { G.name = $('gName').value.trim(); if (!G.name) { $('gName').focus(); toast('Атыңызды жазыңыз'); return; } try { localStorage.setItem('qcName', G.name); } catch (e) {} }
+  else G.name = 'Телефон-камера';
+  $('joinBtn').disabled = true; $('joinBtn').textContent = 'Қосылуда…';
+  G.peer = new Peer(PEERCFG);
+  G.peer.on('open', () => {
+    G.conn = G.peer.connect(ROOM, { reliable: true, metadata: { role: G.role, name: G.name, audio: G.audio, video: G.video, facing: G.facing } });
+    G.conn.on('open', () => {
+      if (G.local.getTracks().length) G.call = G.peer.call(ROOM, G.local, { metadata: { kind: G.role === 'cam' ? 'hostcam' : 'guest' } });
+      if (G.role === 'cam') camView(); else guestView();
+    });
+    G.conn.on('data', guestMsg);
+    G.conn.on('close', () => { if (!G.ended) fail('Байланыс үзілді', 'Трансляция аяқталған немесе интернет үзілді. Қайта кіріп көріңіз.'); });
+  });
+  G.peer.on('call', c => {
+    c.answer();
+    const md = c.metadata || {};
+    c.on('stream', s => { if (md.kind === 'screen') { $('scr').srcObject = s; $('scr').muted = false; $('scr').play().catch(() => $('tap').classList.remove('hide')); } else { G.streams.set(md.id, s); guestRender(); } });
+  });
+  G.peer.on('error', e => {
+    if (e.type === 'peer-unavailable') fail('Трансляция табылмады', 'Жүргізуші трансляцияны әлі бастамаған немесе аяқтап қойған.');
+    else if (e.type === 'browser-incompatible') fail('Браузер қолдамайды', 'Chrome, Safari немесе Edge браузерінің соңғы нұсқасын пайдаланыңыз.');
+    else toast('Байланыс қатесі: ' + e.type);
+  });
+}
+
+function guestMsg(d) {
+  if (!d) return;
+  if (d.t === 'state') { G.list = d.list; if (G.role === 'guest') guestRender(); }
+  else if (d.t === 'full') { G.ended = true; fail('Орын жоқ', 'Трансляциядағы қатысушылар саны толды.'); }
+  else if (d.t === 'kick') { G.ended = true; leave(); fail('Сіз трансляциядан шығарылдыңыз', ''); }
+  else if (d.t === 'end') { G.ended = true; leave(); fail('Трансляция аяқталды', 'Қатысқаныңызға рахмет!'); }
+}
+
+function leave() { try { G.peer.destroy(); } catch (e) {} G.local.getTracks().forEach(t => t.stop()); }
+
+function guestView() {
+  show('room'); clockStart();
+  $('scr').muted = false;
+  G.bMic = tbtn('gMic', IC.mic, 'Микрофон', () => { if (!G.local.getAudioTracks().length) return toast('Микрофонға рұқсат жоқ'); G.audio = !G.audio; applyLocal(); });
+  G.bCam = tbtn('gCam', IC.cam, 'Камера', () => { if (!G.local.getVideoTracks().length) return toast('Камераға рұқсат жоқ'); G.video = !G.video; applyLocal(); });
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) tbtn('gFlip', IC.flip, 'Ауыстыру', flip);
+  $('endBtn').textContent = 'Шығу';
+  $('endBtn').onclick = () => { G.ended = true; leave(); fail('Сіз трансляциядан шықтыңыз', ''); };
+  paintTogs(); guestRender();
+}
+
+function guestRender() {
+  const me = G.peer?.id;
+  const list = G.list.map(p => p.id === me ? { ...p, audio: G.audio, video: G.video, mirror: G.facing === 'user' } : p);
+  renderBubbles(list, id => id === me ? G.local : G.streams.get(id), { host: false, selfId: me });
+  $('cnt').textContent = (G.list.length - 1) + ' қонақ';
+}
+
+function camView() {
+  show('camv'); $('camVid').srcObject = G.local; wakeLock();
+  $('cMic').onclick = () => { if (!G.local.getAudioTracks().length) return toast('Микрофонға рұқсат жоқ'); G.audio = !G.audio; applyLocal(); };
+  $('cCam').onclick = () => { G.video = !G.video; applyLocal(); };
+  $('cFlip').onclick = flip;
+  $('camInfo').textContent = 'Экран сөнбейді';
+  applyLocal();
+}
+
+window.__qc = { H, G, hostHide };
+/* ---------- Іске қосу ---------- */
+if (typeof Peer === 'undefined') fail('Кітапхана жүктелмеді', 'Бетті қайта жүктеңіз.');
+else if (ROOM) preInit(qs.get('cam') ? 'cam' : 'guest');
+else {
+  show('home');
+  try { $('hName').value = localStorage.getItem('qcName') || ''; } catch (e) {}
+  if (!navigator.mediaDevices?.getDisplayMedia) { $('startBtn').disabled = true; $('startBtn').textContent = 'Экранды көрсету тек компьютерде (Chrome / Edge)'; }
+  $('hostForm').onsubmit = hostStart;
+}
+}
+</script>
+</body>
+</html>
