@@ -199,6 +199,8 @@ label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 6px}
   <aside id="side">
     <h3>Телефонды камера ретінде қосу</h3>
     <div class="lk"><div class="qr" id="qrCam"></div><div class="note">Телефон камерасымен QR-кодты сканерлеңіз немесе сілтемені телефонға жіберіңіз.</div><div class="u" id="uCam"></div><button class="btn sec" data-copy="uCam">Сілтемені көшіру</button></div>
+    <h3>Телефон: камера + микрофон</h3>
+    <div class="lk"><div class="qr" id="qrMic"></div><div class="note">Дауысыңыз телефоннан барсын десеңіз, осы QR-кодты сканерлеңіз. Сонда компьютердің микрофонын өшіріп қойыңыз, әйтпесе жаңғырық шығады.</div><div class="u" id="uMic"></div><button class="btn sec" data-copy="uMic">Сілтемені көшіру</button></div>
     <h3>Қонақтарды шақыру</h3>
     <div class="lk"><div class="note">Осы сілтемені жіберіңіз — ол арқылы адамдар трансляцияға кіреді.</div><div class="u" id="uGuest"></div><button class="btn" data-copy="uGuest">Сілтемені көшіру</button></div>
     <div class="warn hide" id="fileWarn" style="margin-bottom:14px;font-size:14px;line-height:1.5"><b style="display:block;font-size:16px;margin-bottom:6px">Сілтеме әлі жұмыс істемейді</b>Бұл файл компьютерден ашылған, сондықтан оның сілтемесін телефон да, қонақтар да аша алмайды. Алдымен файлды интернетке жүктеңіз:<br><br>1. app.netlify.com/drop сайтын ашыңыз (тегін тіркеліңіз).<br>2. «Q-Center_Efir» қалтасын сол бетке сүйреп апарыңыз.<br>3. Берілген https://… сілтемені ашып, трансляцияны сол жерден бастаңыз.<br><br>Сонда QR-код пен қонақ сілтемесі дұрыс жұмыс істейді.</div>
@@ -379,8 +381,9 @@ async function hostStart(ev) {
 function hostRoom(id) {
   show('room'); $('room').classList.add('host-ui', 'side');
   const uCam = base + '?r=' + id + '&cam=1', uGuest = base + '?r=' + id;
-  $('uCam').textContent = uCam; $('uGuest').textContent = uGuest;
-  try { const q = qrcode(0, 'M'); q.addData(uCam); q.make(); $('qrCam').innerHTML = q.createSvgTag(4, 0); } catch (e) {}
+  const uMic = uCam + '&mic=1';
+  $('uCam').textContent = uCam; $('uGuest').textContent = uGuest; $('uMic').textContent = uMic;
+  for (const [el, u] of [['qrCam', uCam], ['qrMic', uMic]]) try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $(el).innerHTML = q.createSvgTag(4, 0); } catch (e) {}
   if (location.protocol === 'file:') {
     $('fileWarn').classList.remove('hide');
     for (const e of document.querySelectorAll('#side .lk')) e.classList.add('hide');
@@ -587,6 +590,10 @@ function recToggle() {
    ===================================================== */
 const G = { peer: null, conn: null, local: new MediaStream(), facing: 'user', audio: true, video: true, name: '', role: 'guest', streams: new Map(), list: [], call: null };
 
+async function getMic() {
+  if (G.local.getAudioTracks().length) return true;
+  try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); G.local.addTrack(a.getAudioTracks()[0]); G.audio = true; return true; } catch (e) { return false; }
+}
 async function getCam(facing) {
   try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch (e) { return null; }
 }
@@ -594,12 +601,18 @@ async function getCam(facing) {
 async function preInit(role) {
   G.role = role;
   show('pre');
-  if (role === 'cam') { G.audio = false; $('preTitle').textContent = 'Телефонды камера ретінде қосу'; $('preNameBox').classList.add('hide'); $('joinBtn').textContent = 'Камераны қосу'; $('preNote').textContent = 'Телефонды тұрақты жерге қойыңыз. Дауыс компьютердің микрофонынан жүреді, сондықтан телефон микрофоны әдепкіде өшірулі.'; }
+  if (role === 'cam') { G.audio = true; $('preTitle').textContent = 'Телефонды камера ретінде қосу'; $('preNameBox').classList.add('hide'); $('joinBtn').textContent = 'Камераны қосу'; $('preNote').textContent = 'Телефонды тұрақты жерге қойыңыз. Микрофон автоматты қосылады. Компьютер микрофоны да қосулы болса, жаңғырық болмауы үшін біреуін өшіріңіз.'; }
   else { try { $('gName').value = localStorage.getItem('qcName') || ''; } catch (e) {} $('preNote').textContent = 'Камера мен микрофонды қосуға рұқсат сұралады.'; }
   if (!navigator.mediaDevices?.getUserMedia) { $('prePh').textContent = 'Камераға қол жеткізу үшін сайт https арқылы ашылуы керек'; }
   else {
-    const v = await getCam(G.facing); if (v) { G.local.addTrack(v.getVideoTracks()[0]); $('prePh').classList.add('hide'); } else { G.video = false; $('prePh').textContent = 'Камераға рұқсат жоқ — тек дауыспен қосыла аласыз'; }
-    try { const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); G.local.addTrack(a.getAudioTracks()[0]); } catch (e) { G.audio = false; }
+    let both = null;
+    try { both = await navigator.mediaDevices.getUserMedia({ video: { facingMode: G.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) {}
+    if (both) { for (const t of both.getTracks()) G.local.addTrack(t); $('prePh').classList.add('hide'); }
+    else {
+      const v = await getCam(G.facing); if (v) { G.local.addTrack(v.getVideoTracks()[0]); $('prePh').classList.add('hide'); } else { G.video = false; $('prePh').textContent = 'Камераға рұқсат жоқ — тек дауыспен қосыла аласыз'; }
+      await getMic();
+    }
+    G.audio = G.local.getAudioTracks().length > 0;
     applyLocal();
     $('preVid').srcObject = G.local;
   }
@@ -644,7 +657,9 @@ async function flip() {
   applyLocal();
 }
 
-function join() {
+async function join() {
+  if (!G.local.getAudioTracks().length) { if (await getMic()) { $('preVid').srcObject = G.local; } }
+  G.audio = G.local.getAudioTracks().length > 0; applyLocal();
   if (G.role === 'guest') { G.name = $('gName').value.trim(); if (!G.name) { $('gName').focus(); toast('Атыңызды жазыңыз'); return; } try { localStorage.setItem('qcName', G.name); } catch (e) {} }
   else G.name = 'Телефон-камера';
   $('joinBtn').disabled = true; $('joinBtn').textContent = 'Қосылуда…';
